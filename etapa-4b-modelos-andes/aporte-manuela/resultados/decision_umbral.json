@@ -1,0 +1,41 @@
+{
+  "responsable": "Manuela Torres",
+  "umbral": 0.63,
+  "criterio": "Mayor F0.5 en validación",
+  "prioridad": "Precisión de las recomendaciones",
+  "semilla": 42,
+  "anuncios_entrenamiento": 5154,
+  "anuncios_validacion": 1718,
+  "anuncios_prueba": 1719,
+  "python": "3.14.6",
+  "scikit_learn": "1.9.1",
+  "resultados_prueba": [
+    {
+      "umbral": 0.5,
+      "precision": 0.7497456765005086,
+      "recall": 0.7629399585921325,
+      "f1": 0.7562852744997435,
+      "falsos_positivos": 246,
+      "falsos_negativos": 229,
+      "f05": 0.7523478971008575,
+      "accuracy": 0.7236765561372891,
+      "auc": 0.8006717092980735
+    },
+    {
+      "umbral": 0.63,
+      "precision": 0.791025641025641,
+      "recall": 0.6387163561076604,
+      "f1": 0.7067583046964491,
+      "falsos_positivos": 163,
+      "falsos_negativos": 349,
+      "f05": 0.755017131669114,
+      "accuracy": 0.702152414194299,
+      "auc": 0.8006717092980735
+    }
+  ],
+  "mlflow_run_id": "7c96d85861d14102ba13a19518b96477",
+  "criterio_etiqueta": {
+    "min_resenas": 10,
+    "calificacion_minima": 4.8
+  }
+}
