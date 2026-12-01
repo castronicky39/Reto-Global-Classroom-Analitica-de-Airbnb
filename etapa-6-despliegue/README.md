@@ -32,7 +32,7 @@ La etiqueta objetivo se define para anuncios con al menos 10 reseñas:
 - Servidor de aplicación: Gunicorn.
 - Python del contenedor: 3.14.
 
-URL validada: http://98.81.131.51:8050
+URL actual: http://98.88.23.129:8050S
 
 La disponibilidad depende de que el laboratorio y la instancia estén
 activos. La IP pública puede cambiar al detener y volver a iniciar
