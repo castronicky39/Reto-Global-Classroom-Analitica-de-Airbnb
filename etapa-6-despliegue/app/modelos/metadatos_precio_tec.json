@@ -1,0 +1,164 @@
+{
+  "modelo": "Regresión lineal múltiple final del Tec",
+  "autoria_modelado": "Integrantes del Tec; notebook XOXO_FINAL_ML.ipynb",
+  "objetivo": "price",
+  "unidad": "USD por noche",
+  "columnas_entrada": [
+    "accommodates",
+    "bathrooms",
+    "bathroom_shared",
+    "has_gym",
+    "has_elevator",
+    "has_kitchen",
+    "has_pets_allowed",
+    "host_listings_count",
+    "host_months_as_user",
+    "has_availability",
+    "minimum_nights",
+    "neighbourhood_group_cleansed",
+    "room_type",
+    "property_type",
+    "license_status"
+  ],
+  "numericas": [
+    "accommodates",
+    "bathrooms",
+    "bathroom_shared",
+    "has_gym",
+    "has_elevator",
+    "has_kitchen",
+    "has_pets_allowed",
+    "host_listings_count",
+    "host_months_as_user",
+    "has_availability",
+    "minimum_nights"
+  ],
+  "categoricas": {
+    "neighbourhood_group_cleansed": [
+      "Bronx",
+      "Brooklyn",
+      "Manhattan",
+      "Queens",
+      "Staten Island"
+    ],
+    "room_type": [
+      "Entire home/apt",
+      "Hotel room",
+      "Private room",
+      "Shared room"
+    ],
+    "property_type": [
+      "Apartment",
+      "Guest suite/guesthouse",
+      "Hotel/hostel",
+      "House",
+      "Other",
+      "Unique stay"
+    ],
+    "license_status": [
+      "Exempt",
+      "No license",
+      "Registered"
+    ]
+  },
+  "defecto_numericas": {
+    "accommodates": 2.0,
+    "bathrooms": 1.0,
+    "bathroom_shared": 0.0,
+    "has_gym": 0.0,
+    "has_elevator": 0.0,
+    "has_kitchen": 1.0,
+    "has_pets_allowed": 0.0,
+    "host_listings_count": 3.0,
+    "host_months_as_user": 103.0,
+    "has_availability": 1.0,
+    "minimum_nights": 30.0
+  },
+  "defecto_categoricas": {
+    "neighbourhood_group_cleansed": "Manhattan",
+    "room_type": "Entire home/apt",
+    "property_type": "Apartment",
+    "license_status": "No license"
+  },
+  "rango_numericas_entrenamiento": {
+    "accommodates": {
+      "min": 1.0,
+      "max": 16.0
+    },
+    "bathrooms": {
+      "min": 0.5,
+      "max": 6.5
+    },
+    "bathroom_shared": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "has_gym": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "has_elevator": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "has_kitchen": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "has_pets_allowed": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "host_listings_count": {
+      "min": 1.0,
+      "max": 5711.0
+    },
+    "host_months_as_user": {
+      "min": 0.0,
+      "max": 217.0
+    },
+    "has_availability": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "minimum_nights": {
+      "min": 1.0,
+      "max": 365.0
+    }
+  },
+  "particion": {
+    "semilla": 42,
+    "fraccion_prueba": 0.2,
+    "filas_entrenamiento": 15067,
+    "filas_prueba": 3767
+  },
+  "metricas_prueba": {
+    "mae_usd": 105.97623356704297,
+    "rmse_usd": 173.5618321012305,
+    "r2": 0.5446150615759342
+  },
+  "metricas_impresas_notebook": {
+    "mae_usd": 105.98,
+    "rmse_usd": 173.56,
+    "r2": 0.545
+  },
+  "validacion": {
+    "metricas_reproducen_notebook": true,
+    "predicciones_conservadas_tras_recarga": true,
+    "max_diferencia_recarga": 0.0
+  },
+  "fuentes": {
+    "notebook": "etapa-4a-modelos-tec/XOXO_FINAL_ML.ipynb",
+    "celda_indice_cero": 53,
+    "sha256_notebook": "7e70a52ac5278b316f4208044c26e7310dfd9c78530ef74c795c22be97e2ae8a",
+    "datos": "etapa-2-ingenieria-de-datos/xoxo_gossip_girl_clean.csv",
+    "sha256_datos": "893d415e39e6448b76446d99480a0f1ba27f5299c0850d25b7fda96344cbb339"
+  },
+  "versiones": {
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1",
+    "joblib": "1.6.0"
+  },
+  "sha256_modelo": "73b28500e3faa733f16a8a01d9335a8758430fbf0ced6b32cc476c00ea8d5514"
+}
