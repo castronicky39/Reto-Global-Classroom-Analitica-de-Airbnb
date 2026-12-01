@@ -1,0 +1,23 @@
+body { font-family: Arial, sans-serif; background: #f4f1f7; margin: 0; color: #222; }
+.contenedor { max-width: 1200px; margin: 0 auto; padding: 16px; }
+.encabezado h1 { color: #7030A0; margin-bottom: 4px; }
+.encabezado p { margin-top: 0; }
+.superior { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.tarjeta { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 4px rgba(0,0,0,.15); }
+.tarjeta h3 { margin-top: 0; color: #7030A0; }
+.fila { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.campo label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+.campo input[type=number] { width: 100%; box-sizing: border-box; height: 36px; padding: 4px 8px; border: 1px solid #ccc; border-radius: 4px; }
+.amenidades label { margin-right: 14px; font-size: 14px; }
+.boton { background: #7030A0; color: #fff; border: none; padding: 10px 20px; border-radius: 4px; font-size: 15px; cursor: pointer; }
+.boton:hover { background: #5a2680; }
+.veredicto { font-size: 26px; font-weight: bold; padding: 10px; border-radius: 6px; text-align: center; margin-bottom: 10px; }
+.veredicto.si { background: #e8f5e9; color: #1b5e20; }
+.veredicto.no { background: #fff3e0; color: #e65100; }
+.barra { background: #e0e0e0; border-radius: 6px; height: 14px; overflow: hidden; }
+.barra-relleno { background: #7030A0; height: 100%; }
+.nota { font-size: 12px; color: #666; }
+.aviso { color: #b71c1c; }
+.graficos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grafico.ancho { grid-column: 1 / -1; }
+@media (max-width: 800px) { .superior, .graficos { grid-template-columns: 1fr; } }
