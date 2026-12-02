@@ -7,6 +7,7 @@ import logic
 
 # Carga única de modelo y datos (archivos locales)
 modelo, meta, datos, centros = logic.cargar()
+modelo_precio, meta_precio = logic.cargar_precio()
 UMBRAL_DECISION = float(meta["umbral_decision"])
 logger.info("Modelo y datos cargados: {} anuncios", len(datos))
 
@@ -42,9 +43,21 @@ formulario = html.Div([
         campo("Capacidad (personas)", numero("capacidad", 2, 1, 16)),
         campo("Habitaciones", numero("habitaciones", 1, 0, 9)),
         campo("Camas", numero("camas", 1, 1, 13)),
-        campo("Baños", numero("banos", 1, 0, 8, 0.5)),
-        campo("Precio por noche (USD)", numero("precio", 150, 15, 2000)),
+        campo("Baños", numero("banos", 1, 0.5, 8, 0.5)),
+        campo("Precio publicado por noche (USD)", numero("precio", 150, 15, 2000)),
         campo("Noches mínimas", numero("noches_min", 30, 1, 365)),
+    ], className="fila"),
+    html.Div([
+        campo("Baño compartido", dcc.Dropdown(id="bano_compartido", options=[
+            {"label": "No", "value": 0}, {"label": "Sí", "value": 1}],
+            value=int(d_num["bathroom_shared"]), clearable=False)),
+        campo("Anuncios del anfitrión", numero("anuncios_anfitrion",
+              int(d_num["host_listings_count"]), 1, 10000)),
+        campo("Meses como usuario de Airbnb", numero("meses_usuario",
+              int(d_num["host_months_as_user"]), 0, 220)),
+        campo("¿El anuncio tiene disponibilidad?", dcc.Dropdown(id="disponibilidad", options=[
+            {"label": "Sí", "value": 1}, {"label": "No", "value": 0}],
+            value=int(d_num["has_availability"]), clearable=False)),
     ], className="fila"),
     html.Div([
         campo("Anfitrión", dcc.Dropdown(id="superhost", options=[{"label": "Superanfitrión", "value": 1}, {"label": "Anfitrión regular", "value": 0}], value=0, clearable=False)),
@@ -58,19 +71,21 @@ formulario = html.Div([
                   value=[k for k in logic.AMENIDADES if d_num[k] >= 0.5],
                   inline=True, className="amenidades"),
     html.Br(),
-    html.Button("Calcular recomendación", id="calcular", n_clicks=0, className="boton"),
+    html.Button("Calcular resultados", id="calcular", n_clicks=0, className="boton"),
 ], className="tarjeta")
 
 resultado = html.Div([
     html.H3("2. Resultado"),
-    html.Div(id="resultado", children="Complete el formulario y presione «Calcular recomendación»."),
+    html.Div(id="resultado", children="Complete el formulario y presione «Calcular resultados»."),
 ], className="tarjeta")
 
 instrucciones = html.Div([
     html.H1("Anuncios de Airbnb en Nueva York"),
-    html.P("Esta herramienta estima si un anuncio sería recomendado, es decir, si tendría una calificación "
-           "de 4.8 o más con al menos 10 reseñas. Describa el anuncio en el formulario y presione el botón; "
-           "abajo puede explorar los datos por zona."),
+    html.P("Esta herramienta estima el precio por noche y si un anuncio sería recomendado, es decir, "
+           "si tendría una calificación de 4.8 o más con al menos 10 reseñas. "
+           "Describa el anuncio y presione «Calcular resultados». El precio publicado se utiliza "
+           "para calcular la recomendación; la estimación de precio se obtiene de las otras características. "
+           "Abajo puede explorar los datos por zona."),
 ], className="encabezado")
 
 exploracion = html.Div([
@@ -100,32 +115,74 @@ def actualizar_barrios(zona):
     State("capacidad", "value"), State("habitaciones", "value"), State("camas", "value"), State("banos", "value"),
     State("precio", "value"), State("noches_min", "value"), State("superhost", "value"), State("licencia", "value"),
     State("meses_anfitrion", "value"), State("n_amenidades", "value"), State("amenidades", "value"),
+    State("bano_compartido", "value"), State("anuncios_anfitrion", "value"),
+    State("meses_usuario", "value"), State("disponibilidad", "value"),
     prevent_initial_call=True,
 )
 def calcular(n, barrio, zona, habitacion, propiedad, capacidad, habitaciones, camas, banos, precio,
-             noches_min, superhost, licencia, meses, n_amenidades, amenidades):
-    obligatorios = [barrio, capacidad, habitaciones, camas, banos, precio, noches_min, meses, n_amenidades]
+             noches_min, superhost, licencia, meses, n_amenidades, amenidades,
+             bano_compartido, anuncios_anfitrion, meses_usuario, disponibilidad):
+    obligatorios = [barrio, zona, habitacion, propiedad, superhost, licencia,
+                   capacidad, habitaciones, camas, banos, precio, noches_min, meses, n_amenidades,
+                   bano_compartido, anuncios_anfitrion, meses_usuario, disponibilidad]
     if any(v is None for v in obligatorios):
-        return html.P("Complete todos los campos numéricos para calcular.", className="aviso")
+        return html.P("Complete todos los campos del formulario para calcular.", className="aviso")
+    numericos = [capacidad, habitaciones, camas, banos, precio, noches_min, meses,
+                 n_amenidades, anuncios_anfitrion, meses_usuario]
+    limites = [(1, 16), (0, 9), (1, 13), (0.5, 8), (15, 2000), (1, 365),
+               (0, 220), (0, 120), (1, 10000), (0, 220)]
+    if any(not minimo <= valor <= maximo for valor, (minimo, maximo) in zip(numericos, limites)):
+        return html.P("Revise los valores: deben estar dentro de los límites de cada campo.", className="aviso")
+    enteros = [capacidad, habitaciones, camas, noches_min, meses,
+               n_amenidades, anuncios_anfitrion, meses_usuario]
+    if any(valor != int(valor) for valor in enteros):
+        return html.P("Use números enteros, excepto en el número de baños y el precio.", className="aviso")
+    if meses_usuario < meses:
+        return html.P("Los meses como usuario deben ser iguales o mayores que los meses como anfitrión.",
+                      className="aviso")
     valores = {
         "neighbourhood_cleansed": barrio, "neighbourhood_group_cleansed": zona,
         "room_type": habitacion, "property_type": propiedad,
         "accommodates": capacidad, "bedrooms": habitaciones, "beds": camas, "bathrooms": banos,
         "price": precio, "minimum_nights": noches_min, "host_is_superhost": superhost,
         "license_status": licencia, "host_months_as_host": meses, "amenities_count": n_amenidades,
+        "bathroom_shared": bano_compartido, "host_listings_count": anuncios_anfitrion,
+        "host_months_as_user": meses_usuario, "has_availability": disponibilidad,
     }
     for clave in logic.AMENIDADES:
         valores[clave] = 1 if clave in (amenidades or []) else 0
-    prob = logic.predecir(modelo, meta, centros, valores)
+    try:
+        precio_estimado = logic.predecir_precio(modelo_precio, meta_precio, valores)
+        prob = logic.predecir(modelo, meta, centros, valores)
+    except ValueError as error:
+        return html.P(str(error), className="aviso")
     clase = logic.etiqueta(prob, umbral=UMBRAL_DECISION)
     logger.info("Predicción: {:.3f} ({})", prob, clase)
+    logger.info("Precio estimado por el modelo del Tec: {:.2f} USD", precio_estimado)
+    if precio_estimado > 0:
+        salida_precio = html.P("USD {:,.2f}".format(precio_estimado),
+                              style={"fontSize": "28px", "fontWeight": "bold", "color": COLOR,
+                                     "margin": "8px 0"})
+    else:
+        salida_precio = html.P(
+            "El modelo produjo un precio fuera del rango válido. Revise las características del anuncio.",
+            className="aviso")
     return html.Div([
+        html.H4("Recomendación del anuncio"),
         html.Div(clase, className="veredicto " + ("si" if prob >= UMBRAL_DECISION else "no")),
         html.P("Probabilidad de ser recomendado: {:.1f} %".format(prob * 100)),
         html.Div(html.Div(style={"width": "{:.0f}%".format(prob * 100)}, className="barra-relleno"), className="barra"),
         html.P("Estimación basada en una red neuronal entrenada con anuncios que tienen 10 o más reseñas "
                "(exactitud de {:.0f} % en datos de prueba). Es una guía, no una garantía.".format(
                    meta["metricas_prueba"]["accuracy"] * 100), className="nota"),
+        html.Div([
+            html.H4("Precio estimado por noche"),
+            salida_precio,
+            html.P("Regresión lineal del Tec. Error absoluto medio en prueba: USD {:.2f}. "
+                   "Este error resume el desempeño del modelo; no es un intervalo de confianza. "
+                   "La estimación es orientativa y puede diferir del precio real.".format(
+                       meta_precio["metricas_prueba"]["mae_usd"]), className="nota"),
+        ], style={"borderTop": "1px solid #ddd", "marginTop": "20px", "paddingTop": "4px"}),
     ])
 
 

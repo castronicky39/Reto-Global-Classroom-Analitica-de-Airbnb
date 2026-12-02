@@ -1,5 +1,6 @@
 """Lógica del tablero (sin Dash): carga del modelo, construcción de la fila de entrada y predicción."""
 import json
+import math
 import os
 import sys
 
@@ -43,6 +44,42 @@ def cargar():
     centros = (datos.groupby("neighbourhood_cleansed")[["latitude", "longitude"]].median()
                .to_dict("index"))
     return modelo, meta, datos, centros
+
+
+def cargar_precio():
+    """Carga la regresión final del Tec y sus metadatos, sin entrenar en el servidor."""
+    modelo = joblib.load(os.path.join(MODELOS, "modelo_precio_tec.joblib"))
+    with open(os.path.join(MODELOS, "metadatos_precio_tec.json"), encoding="utf-8") as f:
+        meta = json.load(f)
+    return modelo, meta
+
+
+def construir_fila_precio(valores, meta):
+    """Usa las 15 entradas explícitas del formulario, en el orden del pipeline del Tec."""
+    fila = {}
+    for clave in meta["columnas_entrada"]:
+        valor = valores.get(clave)
+        if valor is None or valor == "":
+            raise ValueError("Complete todos los campos para estimar el precio.")
+        if clave in meta["numericas"]:
+            valor = float(valor)
+            if not math.isfinite(valor):
+                raise ValueError("Los valores numéricos deben ser finitos.")
+            if (clave.startswith("has_") or clave == "bathroom_shared") and valor not in (0, 1):
+                raise ValueError("Seleccione una de las opciones de los campos Sí/No.")
+        elif valor not in meta["categoricas"][clave]:
+            raise ValueError("Seleccione una opción válida en los campos desplegables.")
+        fila[clave] = valor
+    return pd.DataFrame([fila], columns=meta["columnas_entrada"])
+
+
+def predecir_precio(modelo, meta, valores):
+    """Devuelve el precio en USD por noche; el precio publicado no es una entrada."""
+    fila = construir_fila_precio(valores, meta)
+    precio = float(modelo.predict(fila)[0])
+    if not math.isfinite(precio):
+        raise ValueError("No se pudo obtener una estimación de precio para estos datos.")
+    return precio
 
 
 def construir_fila(valores, meta, centros):
