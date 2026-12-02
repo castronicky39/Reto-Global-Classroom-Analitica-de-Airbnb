@@ -2,6 +2,10 @@
 
 Responsable del despliegue: Manuela Torres.
 
+- [Informe actualizado en PDF](Seccion%206%20-%20Despliegue%20Manuela.pdf).
+- [Informe editable en Word](Seccion%206%20-%20Despliegue%20Manuela.docx).
+- [Texto del informe](seccion_despliegue_manuela.md).
+
 ## Aplicación y contribuciones
 
 El tablero permite describir un alojamiento de Airbnb en Nueva York,
@@ -146,7 +150,8 @@ de campos incompletos o incoherentes.
 
 ## Evidencias
 
-- [Instancia y usuario de AWS](evidencias/aws_instancia.png)
+- [Instancia, usuario de AWS e IP elástica actual](evidencias/aws_instancia_ip_elastica.png)
+- [Configuración inicial de la instancia, 30 de noviembre](evidencias/aws_instancia.png)
 - [Estado de Docker y logs](evidencias/docker_funcionando.png)
 - [Predicción: no recomendado](evidencias/tablero_no_recomendado.png)
 - [Predicción: recomendado](evidencias/tablero_recomendado.png)
