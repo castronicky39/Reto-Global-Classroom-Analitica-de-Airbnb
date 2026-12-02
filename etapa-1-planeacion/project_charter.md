@@ -6,7 +6,7 @@
 
 **Objetivos SMART.** Para el 30 de noviembre de 2026: (1) disponer de una base limpia sin valores faltantes ni identificadores duplicados; (2) comparar modelos estadísticos y redes neuronales mediante MAE y R² para precio, y AUC, precisión, recall y F1 para clasificación, con soportes de MLflow para los experimentos de Andes; (3) entregar un tablero Dash con tres visualizaciones y consultas predictivas a modelos serializados, desplegado con Docker en AWS; y (4) documentar las etapas en secciones de máximo una página, con código y aportes individuales respaldados en Git.
 
-**Alcance y restricciones.** Se utilizan anuncios de Nueva York de septiembre de 2026. Los precios publicados y las asociaciones observadas no representan ingresos garantizados ni efectos causales. Andes define recomendación por calificación de al menos 4.8 en anuncios con diez o más reseñas; la clasificación del Tec estudia demanda y debe distinguirse. La disponibilidad del tablero depende del laboratorio de AWS. Al cierre deben armonizarse las versiones de limpieza e integrarse la regresión al tablero.
+**Alcance y restricciones.** Se utilizan anuncios de Nueva York de septiembre de 2026. Los precios publicados y las asociaciones observadas no representan ingresos garantizados ni efectos causales. Andes define recomendación por calificación de al menos 4.8 en anuncios con diez o más reseñas; la clasificación del Tec estudia demanda y debe distinguirse. La disponibilidad del tablero depende del laboratorio de AWS. El tablero utiliza la base limpia seleccionada e integra la regresión de precio del Tec y la clasificación de Andes.
 
 **Cronograma de entregas y responsabilidades.** Todos los integrantes participan en el análisis de negocio y en la presentación.
 
